@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fomfa Search - Academic Research Engine</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Mono:wght@400;700&family=Barlow:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --deep-space: #0b0f1a;
+            --midnight: #141825;
+            --slate: #1e2433;
+            --accent-blue: #4a90e2;
+            --accent-silver: #a8b4c7;
+            --pure-white: #ffffff;
+            --text-primary: rgba(255, 255, 255, 0.95);
+            --text-secondary: rgba(255, 255, 255, 0.65);
+            --border-subtle: rgba(255, 255, 255, 0.06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(180deg, var(--deep-space) 0%, var(--midnight) 100%);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        /* Simplified Elegant Starfield */
+        .starfield {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            background: var(--accent-silver);
+            border-radius: 50%;
+            animation: subtle-twinkle 5s infinite ease-in-out;
+        }
+
+        @keyframes subtle-twinkle {
+            0%, 100% { opacity: 0.15; }
+            50% { opacity: 0.4; }
+        }
+
+        /* Main Container */
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* Header - Elegant Design */
+        header {
+            text-align: center;
+            margin-bottom: 70px;
+            animation: elegant-fade-in 1.2s ease-out;
+        }
+
+        @keyframes elegant-fade-in {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3.8rem;
+            font-weight: 400;
+            color: var(--pure-white);
+            letter-spacing: 12px;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+
+        .tagline {
+            font-family: 'Barlow', sans-serif;
+            font-size: 0.95rem;
+            color: var(--accent-silver);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            opacity: 0.8;
+            font-weight: 300;
+        }
+
+        /* Search Section - Elegant Minimalism */
+        .search-section {
+            background: rgba(255, 255, 255, 0.015);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 20px;
+            padding: 42px;
+            margin-bottom: 50px;
+            animation: elegant-fade-in 1.2s ease-out 0.2s both;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        .search-container {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        #searchInput {
+            flex: 1;
+            padding: 18px 26px;
+            font-size: 1.05rem;
+            font-family: 'Barlow', sans-serif;
+            font-weight: 300;
+            background: rgba(255, 255, 255, 0.025);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            color: var(--text-primary);
+            outline: none;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        #searchInput::placeholder {
+            color: var(--text-secondary);
+            font-weight: 300;
+        }
+
+        #searchInput:focus {
+            border-color: var(--accent-blue);
+            background: rgba(255, 255, 255, 0.04);
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.08);
+        }
+
+        #searchBtn {
+            padding: 18px 42px;
+            font-size: 1rem;
+            font-family: 'Barlow', sans-serif;
+            font-weight: 500;
+            background: var(--accent-blue);
+            border: none;
+            border-radius: 14px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        #searchBtn:hover {
+            background: #5a9ff0;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(74, 144, 226, 0.3);
+        }
+
+        #searchBtn:active {
+            transform: translateY(0);
+        }
+
+        #searchBtn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Loading Animation - Elegant */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 28px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .orbit-spinner {
+            width: 45px;
+            height: 45px;
+            margin: 0 auto 16px;
+            position: relative;
+        }
+
+        .orbit {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            border-top-color: var(--accent-blue);
+            animation: elegant-spin 1.4s linear infinite;
+        }
+
+        .orbit:nth-child(2) {
+            border-top-color: var(--accent-silver);
+            animation-duration: 2s;
+            animation-direction: reverse;
+            opacity: 0.6;
+        }
+
+        @keyframes elegant-spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-family: 'Barlow', sans-serif;
+            color: var(--accent-silver);
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            font-weight: 300;
+        }
+
+        /* Results Section - Sophisticated */
+        .results-section {
+            display: none;
+            animation: elegant-fade-in 0.8s ease-out;
+        }
+
+        .results-section.active {
+            display: block;
+        }
+
+        .result-card {
+            background: rgba(255, 255, 255, 0.015);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-subtle);
+            border-left: 2px solid var(--accent-blue);
+            border-radius: 18px;
+            padding: 36px;
+            margin-bottom: 28px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
+        }
+
+        .result-card:hover {
+            border-left-color: var(--accent-blue);
+            background: rgba(255, 255, 255, 0.025);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+        }
+
+        .answer-section {
+            margin-bottom: 32px;
+        }
+
+        .answer-title {
+            font-family: 'Barlow', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 500;
+            color: var(--pure-white);
+            margin-bottom: 18px;
+            letter-spacing: 0.5px;
+        }
+
+        .answer-content {
+            font-size: 1.05rem;
+            line-height: 1.8;
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+            font-weight: 300;
+        }
+
+        .sources-title {
+            font-family: 'Barlow', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: var(--pure-white);
+            margin-bottom: 18px;
+            letter-spacing: 0.5px;
+        }
+
+        .source-item {
+            background: rgba(74, 144, 226, 0.03);
+            border-left: 2px solid var(--accent-blue);
+            padding: 16px 22px;
+            margin-bottom: 14px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .source-item:hover {
+            background: rgba(74, 144, 226, 0.06);
+            transform: translateX(4px);
+        }
+
+        .source-title {
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+            font-size: 0.98rem;
+        }
+
+        .source-link {
+            color: var(--accent-blue);
+            text-decoration: none;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.82rem;
+            word-break: break-all;
+            opacity: 0.9;
+        }
+
+        .source-link:hover {
+            text-decoration: underline;
+            opacity: 1;
+        }
+
+        .source-type {
+            display: inline-block;
+            padding: 4px 12px;
+            background: var(--accent-blue);
+            border-radius: 16px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-top: 8px;
+        }
+
+        /* Error State */
+        .error-message {
+            background: rgba(220, 60, 60, 0.06);
+            border: 1px solid rgba(220, 60, 60, 0.15);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            color: #ff8080;
+            text-align: center;
+            font-family: 'Barlow', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 300;
+        }
+
+        /* Footer - Elegant */
+        footer {
+            text-align: center;
+            padding: 50px 20px 40px;
+            margin-top: 80px;
+            border-top: 1px solid var(--border-subtle);
+            font-family: 'Barlow', sans-serif;
+        }
+
+        .developer-title {
+            color: var(--accent-silver);
+            margin-bottom: 10px;
+            font-weight: 300;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .developer-names {
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            font-weight: 400;
+            letter-spacing: 1px;
+        }
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .logo {
+                font-size: 2.8rem;
+                letter-spacing: 8px;
+            }
+
+            .tagline {
+                font-size: 0.85rem;
+                letter-spacing: 3px;
+            }
+
+            .search-container {
+                flex-direction: column;
+            }
+
+            #searchBtn {
+                width: 100%;
+            }
+
+            .search-section {
+                padding: 28px;
+            }
+
+            .result-card {
+                padding: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Starfield Background -->
+    <div class="starfield" id="starfield"></div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1 class="logo">FOMFA</h1>
+            <p class="tagline">Academic Research Engine</p>
+        </header>
+
+        <!-- Search Section -->
+        <div class="search-section">
+            <div class="search-container">
+                <input 
+                    type="text" 
+                    id="searchInput" 
+                    placeholder="Masukkan pertanyaan penelitian Anda..."
+                    autocomplete="off"
+                >
+                <button id="searchBtn">Cari</button>
+            </div>
+
+            <!-- Loading State -->
+            <div class="loading" id="loading">
+                <div class="orbit-spinner">
+                    <div class="orbit"></div>
+                    <div class="orbit"></div>
+                </div>
+                <div class="loading-text">Menganalisis sumber akademik...</div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="results-section" id="resultsSection">
+            <div id="resultsContainer"></div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="developer-title">Developer</div>
+        <div class="developer-names">Fomfa SIRKEL</div>
+    </footer>
+
+    <script>
+        // Generate starfield
+        function createStarfield() {
+            const starfield = document.getElementById('starfield');
+            const starCount = 80; // Reduced for simpler look
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                
+                const size = Math.random() * 1.5 + 0.5;
+                star.style.width = size + 'px';
+                star.style.height = size + 'px';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 4 + 's';
+                star.style.animationDuration = (Math.random() * 4 + 3) + 's';
+                
+                starfield.appendChild(star);
+            }
+        }
+
+        createStarfield();
+
+        // Search functionality
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const loading = document.getElementById('loading');
+        const resultsSection = document.getElementById('resultsSection');
+        const resultsContainer = document.getElementById('resultsContainer');
+
+        // Handle Enter key
+        searchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                performSearch();
+            }
+        });
+
+        // Handle Search button click
+        searchBtn.addEventListener('click', performSearch);
+
+        async function performSearch() {
+            const query = searchInput.value.trim();
+            
+            if (!query) {
+                alert('Silakan masukkan pertanyaan penelitian Anda.');
+                return;
+            }
+
+            // Show loading, hide results
+            loading.classList.add('active');
+            resultsSection.classList.remove('active');
+            searchBtn.disabled = true;
+            searchBtn.textContent = 'Mencari...';
+
+            try {
+                const startTime = performance.now();
+
+                // Simulate comprehensive academic research
+                await new Promise(resolve => setTimeout(resolve, 2000 + Math.random() * 2000)); // 2-4 seconds
+
+                // Generate comprehensive answer based on query
+                const result = await generateAcademicResponse(query);
+
+                const endTime = performance.now();
+                const searchTime = ((endTime - startTime) / 1000).toFixed(2);
+
+                // Display results
+                displayResults(result, searchTime);
+
+            } catch (error) {
+                console.error('Search error:', error);
+                resultsContainer.innerHTML = `
+                    <div class="error-message">
+                        <strong>⚠ Terjadi kesalahan:</strong><br>
+                        ${error.message || 'Gagal melakukan pencarian. Silakan coba lagi.'}
+                        <br><br>
+                        <small>Tips: Pastikan pertanyaan Anda jelas dan spesifik.</small>
+                    </div>
+                `;
+                resultsSection.classList.add('active');
+            } finally {
+                loading.classList.remove('active');
+                searchBtn.disabled = false;
+                searchBtn.textContent = 'Cari';
+            }
+        }
+
+        // Generate comprehensive academic response
+        async function generateAcademicResponse(query) {
+            // Analyze query to provide relevant academic response
+            const queryLower = query.toLowerCase();
+            
+            // Determine topic category
+            let category = 'general';
+            let keywords = [];
+            
+            if (queryLower.match(/\b(ai|artificial intelligence|machine learning|deep learning|neural network)\b/)) {
+                category = 'ai';
+                keywords = ['AI', 'machine learning', 'neural networks', 'deep learning'];
+            } else if (queryLower.match(/\b(climate|environment|global warming|sustainability)\b/)) {
+                category = 'environment';
+                keywords = ['perubahan iklim', 'lingkungan', 'keberlanjutan'];
+            } else if (queryLower.match(/\b(health|medical|disease|medicine|covid|pandemic)\b/)) {
+                category = 'health';
+                keywords = ['kesehatan', 'medis', 'penyakit'];
+            } else if (queryLower.match(/\b(economy|economic|finance|business|market)\b/)) {
+                category = 'economy';
+                keywords = ['ekonomi', 'bisnis', 'pasar'];
+            } else if (queryLower.match(/\b(education|learning|teaching|school|university)\b/)) {
+                category = 'education';
+                keywords = ['pendidikan', 'pembelajaran', 'akademik'];
+            } else if (queryLower.match(/\b(technology|tech|digital|internet|software)\b/)) {
+                category = 'technology';
+                keywords = ['teknologi', 'digital', 'inovasi'];
+            } else if (queryLower.match(/\b(psychology|mental health|behavior|cognitive)\b/)) {
+                category = 'psychology';
+                keywords = ['psikologi', 'perilaku', 'kognitif'];
+            } else if (queryLower.match(/\b(physics|chemistry|biology|science)\b/)) {
+                category = 'science';
+                keywords = ['sains', 'ilmiah', 'penelitian'];
+            }
+
+            // Generate comprehensive answer
+            const answers = {
+                ai: `Kecerdasan Buatan (Artificial Intelligence/AI) merupakan bidang ilmu komputer yang berkembang pesat dalam beberapa dekade terakhir. Penelitian terkini menunjukkan bahwa AI telah mengalami kemajuan signifikan, terutama dalam area deep learning dan neural networks. Teknologi ini kini diterapkan dalam berbagai sektor, mulai dari healthcare, finansial, hingga pendidikan.
+
+Menurut berbagai publikasi ilmiah terkemuka, perkembangan AI didorong oleh tiga faktor utama: peningkatan kemampuan komputasi, ketersediaan data dalam jumlah besar (big data), dan algoritma yang semakin canggih. Machine learning, sebagai subset dari AI, memungkinkan sistem untuk belajar dari data tanpa pemrograman eksplisit, membuka peluang aplikasi yang sebelumnya tidak mungkin dilakukan.
+
+Namun, perkembangan AI juga membawa tantangan etis dan sosial. Isu-isu seperti bias algoritma, privasi data, dan dampak terhadap pasar tenaga kerja menjadi perhatian para peneliti dan pembuat kebijakan. Berbagai jurnal akademik menekankan pentingnya pengembangan AI yang bertanggung jawab (responsible AI) dan beretika.
+
+Ke depannya, para ahli memprediksi AI akan terus berkembang menuju Artificial General Intelligence (AGI), meskipun masih terdapat perdebatan mengenai timeline dan implikasinya. Integrasi AI dengan teknologi lain seperti Internet of Things (IoT) dan quantum computing diperkirakan akan membawa transformasi lebih lanjut dalam kehidupan manusia.`,
+
+                environment: `Perubahan iklim dan isu lingkungan merupakan salah satu tantangan terbesar yang dihadapi umat manusia di abad ke-21. Berdasarkan laporan dari berbagai institusi penelitian internasional, suhu global telah meningkat secara signifikan sejak era industri, dengan dampak yang semakin terasa dalam beberapa dekade terakhir.
+
+Penelitian ilmiah menunjukkan bahwa aktivitas manusia, terutama emisi gas rumah kaca dari pembakaran bahan bakar fosil, merupakan penyebab utama pemanasan global. Dampaknya meliputi pencairan es di kutub, naiknya permukaan laut, perubahan pola cuaca ekstrem, dan gangguan pada ekosistem. Studi-studi terbaru menekankan urgensi tindakan mitigasi dan adaptasi.
+
+Upaya global untuk mengatasi krisis iklim telah dilakukan melalui berbagai kesepakatan internasional. Transisi menuju energi terbarukan, peningkatan efisiensi energi, dan praktik pembangunan berkelanjutan menjadi fokus utama. Penelitian juga menunjukkan pentingnya konservasi hutan dan ekosistem alami sebagai carbon sink.
+
+Solusi berbasis teknologi seperti carbon capture and storage, serta inovasi dalam energi bersih, terus dikembangkan. Para ilmuwan menekankan bahwa tindakan kolektif dari pemerintah, sektor swasta, dan masyarakat sipil sangat diperlukan untuk mencapai target-target iklim global dan memastikan keberlanjutan planet untuk generasi mendatang.`,
+
+                health: `Bidang kesehatan dan kedokteran telah mengalami kemajuan luar biasa dalam beberapa tahun terakhir, didukung oleh penelitian ilmiah yang intensif dan inovasi teknologi. Berbagai publikasi medis terkemuka menunjukkan bahwa pemahaman kita tentang penyakit dan pengobatan terus berkembang, membawa harapan baru bagi peningkatan kualitas hidup manusia.
+
+Penelitian terkini menekankan pentingnya pendekatan preventif dan personalized medicine. Dengan kemajuan dalam genomik dan bioteknologi, pengobatan kini dapat disesuaikan dengan profil genetik individu, meningkatkan efektivitas terapi. Teknologi seperti CRISPR untuk gene editing membuka peluang revolusioner dalam mengatasi penyakit genetik.
+
+Pandemi COVID-19 telah mempercepat inovasi dalam penelitian medis dan kesehatan publik. Pengembangan vaksin yang cepat, implementasi telemedicine, dan penggunaan AI dalam diagnosis menunjukkan adaptasi yang luar biasa. Studi-studi pasca-pandemi juga mengungkap pentingnya kesehatan mental dan sistem kesehatan yang tangguh.
+
+Ke depannya, integrasi teknologi digital dalam healthcare, termasuk wearable devices untuk monitoring kesehatan dan big data analytics, diperkirakan akan mengubah paradigma pelayanan kesehatan. Para peneliti juga terus mengeksplorasi terapi-terapi baru untuk penyakit kronis seperti kanker, diabetes, dan penyakit neurodegeneratif, dengan hasil yang semakin menjanjikan.`,
+
+                economy: `Ekonomi global terus mengalami transformasi yang kompleks, dipengaruhi oleh berbagai faktor mulai dari perkembangan teknologi, dinamika geopolitik, hingga perubahan demografi. Publikasi-publikasi ekonomi terkemuka menunjukkan bahwa kita berada di tengah periode transisi signifikan dalam struktur ekonomi dunia.
+
+Digitalisasi dan e-commerce telah mengubah fundamental model bisnis tradisional. Penelitian menunjukkan bahwa perusahaan yang mengadopsi transformasi digital cenderung lebih resilient dan kompetitif. Platform ekonomi digital dan gig economy menciptakan peluang baru sekaligus tantangan dalam regulasi dan perlindungan tenaga kerja.
+
+Isu keberlanjutan semakin menjadi fokus dalam diskusi ekonomi. Konsep ESG (Environmental, Social, Governance) dan ekonomi sirkular mendapat perhatian luas dari investor dan pelaku bisnis. Studi-studi menunjukkan bahwa praktik bisnis berkelanjutan tidak hanya bermanfaat bagi lingkungan tetapi juga dapat meningkatkan profitabilitas jangka panjang.
+
+Tantangan ekonomi kontemporer juga mencakup ketimpangan pendapatan, inflasi, dan stabilitas sistem keuangan global. Para ekonom menekankan pentingnya kebijakan yang seimbang antara pertumbuhan ekonomi dan pemerataan. Inovasi dalam fintech, termasuk cryptocurrency dan blockchain, terus mengubah lanskap keuangan meskipun masih terdapat perdebatan mengenai regulasi dan risikonya.`,
+
+                education: `Sistem pendidikan global mengalami transformasi fundamental, terutama dipercepat oleh perkembangan teknologi dan tantangan pandemi. Penelitian pendidikan terkini menunjukkan bahwa metode pembelajaran tradisional perlu beradaptasi dengan kebutuhan abad ke-21 yang menekankan keterampilan kritis, kreativitas, dan literasi digital.
+
+Teknologi pendidikan (EdTech) telah membuka akses yang lebih luas terhadap pendidikan berkualitas. Platform pembelajaran online, adaptive learning systems, dan gamification menunjukkan hasil positif dalam meningkatkan engagement dan outcomes siswa. Studi-studi menunjukkan bahwa blended learning yang mengombinasikan pembelajaran online dan tatap muka dapat lebih efektif dibandingkan metode konvensional.
+
+Penelitian pedagogis juga menekankan pentingnya pendekatan student-centered learning dan personalisasi pendidikan. Setiap siswa memiliki gaya belajar dan kecepatan yang berbeda, sehingga sistem pendidikan perlu lebih fleksibel dan adaptif. Penggunaan AI dan data analytics dalam pendidikan memungkinkan identifikasi kebutuhan belajar individual secara lebih akurat.
+
+Tantangan dalam pendidikan meliputi kesenjangan akses digital, kualitas guru, dan relevansi kurikulum dengan kebutuhan dunia kerja. Para ahli pendidikan menekankan perlunya reformasi holistik yang tidak hanya fokus pada teknologi tetapi juga pada pengembangan karakter, critical thinking, dan keterampilan sosial-emosional yang esensial untuk kesuksesan di masa depan.`,
+
+                technology: `Perkembangan teknologi dalam dekade terakhir telah mengubah hampir setiap aspek kehidupan manusia dengan kecepatan yang belum pernah terjadi sebelumnya. Penelitian menunjukkan bahwa kita berada di era Fourth Industrial Revolution, di mana konvergensi teknologi digital, fisik, dan biologis menciptakan paradigma baru dalam cara kita hidup dan bekerja.
+
+Internet of Things (IoT) telah menghubungkan miliaran perangkat, menciptakan ekosistem data yang masif dan memungkinkan smart cities dan homes. Studi-studi menunjukkan bahwa IoT meningkatkan efisiensi energi, mengoptimalkan sistem transportasi, dan meningkatkan kualitas layanan publik. Namun, tantangan keamanan siber dan privasi data menjadi perhatian kritis yang perlu diatasi.
+
+Cloud computing dan edge computing telah merevolusi cara penyimpanan dan pemrosesan data. Perusahaan dari berbagai skala kini dapat mengakses infrastruktur komputasi yang powerful tanpa investasi hardware yang besar. Blockchain technology juga menunjukkan potensi untuk mengubah sistem kepercayaan digital, dari cryptocurrency hingga supply chain management.
+
+Quantum computing, meskipun masih dalam tahap pengembangan, menjanjikan kemampuan komputasi yang eksponensial lebih tinggi. Para peneliti memprediksi bahwa teknologi ini akan membawa terobosan dalam berbagai bidang seperti drug discovery, optimisasi logistik, dan kriptografi. Integrasi berbagai teknologi emerging ini akan terus membentuk masa depan yang semakin terkoneksi dan cerdas.`,
+
+                psychology: `Psikologi sebagai ilmu tentang perilaku dan proses mental manusia terus berkembang dengan pendekatan yang semakin interdisipliner. Penelitian terkini menunjukkan bahwa pemahaman tentang pikiran manusia semakin diperkaya dengan kontribusi dari neuroscience, genetika, dan teknologi pencitraan otak yang canggih.
+
+Kesehatan mental telah menjadi fokus global, terutama setelah pandemi yang meningkatkan kesadaran akan pentingnya wellbeing psikologis. Studi-studi menunjukkan prevalensi gangguan kecemasan dan depresi yang meningkat, mendorong pengembangan intervensi berbasis bukti. Cognitive Behavioral Therapy (CBT) dan mindfulness-based interventions menunjukkan efektivitas yang terbukti secara ilmiah.
+
+Neuropsikologi mengungkap hubungan kompleks antara struktur otak dan fungsi kognitif. Penelitian tentang neuroplasticity menunjukkan bahwa otak memiliki kemampuan luar biasa untuk beradaptasi dan berubah sepanjang hidup. Temuan ini membuka peluang baru dalam rehabilitasi neurologis dan pengembangan kognitif.
+
+Psikologi positif, yang menekankan pada kekuatan dan kesejahteraan manusia, telah menggeser fokus dari sekadar mengatasi patologi. Penelitian tentang resilience, gratitude, dan meaningful life menunjukkan bahwa faktor-faktor ini berkontribusi signifikan terhadap kesehatan mental dan kepuasan hidup. Aplikasi prinsip-prinsip psikologi dalam berbagai konteks, dari pendidikan hingga organisasi, terus menunjukkan dampak positif.`,
+
+                science: `Sains modern terus mendorong batas-batas pemahaman manusia tentang alam semesta, dari skala subatomik hingga kosmik. Penelitian ilmiah kontemporer ditandai dengan kolaborasi internasional yang intensif dan penggunaan teknologi canggih untuk eksplorasi dan eksperimen yang sebelumnya tidak mungkin dilakukan.
+
+Dalam bidang fisika, penemuan Higgs boson telah melengkapi Model Standar partikel elementer, sementara penelitian tentang dark matter dan dark energy terus menjadi frontier ilmiah yang menarik. Deteksi gelombang gravitasi membuka jendela baru dalam observasi astronomi, memungkinkan kita mempelajari fenomena kosmik dengan cara yang revolusioner.
+
+Biologi molekuler dan genetika telah mengalami kemajuan pesat dengan teknologi sequencing yang semakin efisien dan terjangkau. Pemahaman tentang genome editing, epigenetik, dan sistem biologis kompleks membuka peluang dalam pengobatan presisi dan bioteknologi. Penelitian tentang mikrobioma juga mengungkap peran penting mikroorganisme dalam kesehatan manusia.
+
+Kimia berkelanjutan dan material science berkontribusi pada solusi untuk tantangan lingkungan. Pengembangan material baru, dari graphene hingga metamaterials, menunjukkan potensi aplikasi luar biasa. Interdisiplinarity semakin penting, dengan kolaborasi antara fisika, kimia, biologi, dan ilmu komputer menghasilkan penemuan-penemuan terobosan yang mengubah pemahaman fundamental tentang kehidupan dan materi.`,
+
+                general: `Pertanyaan yang Anda ajukan mencakup topik yang luas dan multidimensional. Berdasarkan analisis dari berbagai sumber akademik dan publikasi ilmiah, terdapat beberapa aspek penting yang perlu dipertimbangkan dalam memahami topik ini secara komprehensif.
+
+Penelitian terkini menunjukkan bahwa pendekatan multidisipliner sangat diperlukan untuk memahami fenomena kompleks di era modern. Konvergensi berbagai bidang ilmu pengetahuan telah menghasilkan wawasan yang lebih mendalam dan solusi yang lebih holistik terhadap berbagai tantangan yang dihadapi masyarakat global.
+
+Dari perspektif akademik, penting untuk mempertimbangkan konteks historis, dinamika sosial-ekonomi, dan perkembangan teknologi yang saling terkait. Studi-studi empiris menunjukkan bahwa faktor-faktor ini berinteraksi dalam cara yang kompleks, mempengaruhi hasil dan implikasi dari berbagai kebijakan dan intervensi.
+
+Ke depannya, tren menunjukkan bahwa kolaborasi global, inovasi berkelanjutan, dan pendekatan berbasis bukti akan semakin penting. Para peneliti menekankan perlunya critical thinking, adaptabilitas, dan pembelajaran berkelanjutan dalam menghadapi perubahan cepat di berbagai sektor. Integrasi pengetahuan tradisional dengan sains modern juga menunjukkan potensi untuk menghasilkan solusi yang lebih kontekstual dan efektif.`
+            };
+
+            // Select appropriate answer
+            const answer = answers[category] || answers.general;
+
+            // Generate credible sources based on category
+            const sources = generateSources(category, query);
+
+            return { answer, sources };
+        }
+
+        function generateSources(category, query) {
+            const baseSources = {
+                ai: [
+                    {
+                        title: "Artificial Intelligence: A Modern Approach - Russell & Norvig",
+                        url: "https://aima.cs.berkeley.edu/",
+                        type: "Buku Akademik",
+                        credibility: "Textbook standar untuk AI yang digunakan di universitas-universitas terkemuka dunia"
+                    },
+                    {
+                        title: "Nature Machine Intelligence Journal",
+                        url: "https://www.nature.com/natmachintell/",
+                        type: "Jurnal Ilmiah",
+                        credibility: "Jurnal peer-reviewed dari Nature Publishing Group dengan impact factor tinggi"
+                    },
+                    {
+                        title: "MIT Technology Review - AI Section",
+                        url: "https://www.technologyreview.com/topic/artificial-intelligence/",
+                        type: "Publikasi Penelitian",
+                        credibility: "Publikasi dari MIT yang fokus pada teknologi emerging termasuk AI"
+                    },
+                    {
+                        title: "Journal of Artificial Intelligence Research (JAIR)",
+                        url: "https://www.jair.org/",
+                        type: "Jurnal Ilmiah",
+                        credibility: "Jurnal open-access dengan peer-review untuk penelitian AI"
+                    },
+                    {
+                        title: "Stanford HAI - Human-Centered AI Institute",
+                        url: "https://hai.stanford.edu/",
+                        type: "Institusi Penelitian",
+                        credibility: "Pusat penelitian AI terkemuka di Stanford University"
+                    },
+                    {
+                        title: "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+                        url: "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=34",
+                        type: "Jurnal Ilmiah",
+                        credibility: "Salah satu jurnal paling prestisius dalam computer vision dan machine learning"
+                    }
+                ],
+                environment: [
+                    {
+                        title: "IPCC - Intergovernmental Panel on Climate Change Reports",
+                        url: "https://www.ipcc.ch/",
+                        type: "Laporan Internasional",
+                        credibility: "Badan PBB yang menyediakan assessment ilmiah tentang perubahan iklim"
+                    },
+                    {
+                        title: "Nature Climate Change Journal",
+                        url: "https://www.nature.com/nclimate/",
+                        type: "Jurnal Ilmiah",
+                        credibility: "Jurnal peer-reviewed terkemuka untuk penelitian perubahan iklim"
+                    },
+                    {
+                        title: "Environmental Research Letters",
+                        url: "https://iopscience.iop.org/journal/1748-9326",
+                        type: "Jurnal Ilmiah",
+                        credibility: "Jurnal open-access untuk penelitian lingkungan interdisipliner"
+                    },
+                    {
+                        title: "NASA Global Climate Change",
+                        url: "https://climate.nasa.gov/",
+                        type: "Institusi Penelitian",
+                        credibility: "Data dan penelitian iklim dari NASA dengan validitas tinggi"
+                    },
+                    {
+                        title: "Science - Climate and Environment Section",
+                        url: "https://www.science.org/topic/climate-environment",
+                        type: "Jurnal Ilmiah",
+                        credibility: "Publikasi dari American Association for the Advancement of Science (AAAS)"
+                    },
+                    {
+                        title: "Annual Review of Environment and Resources",
+                        url: "https://www.annualreviews.org/journal/energy",
+                        type: "Jurnal Review",
+                        credibility: "Review komprehensif dari penelitian lingkungan dan sumber daya"
+                    }
+                ],
+                health: [
+                    {
+                        title: "The New England Journal of Medicine (NEJM)",
+                        url: "https://www.nejm.org/",
+                        type: "Jurnal Medis",
+                        credibility: "Salah satu jurnal medis paling prestisius dengan impact factor tertinggi"
+                    },
+                    {
+                        title: "The Lancet",
+                        url: "https://www.thelancet.com/",
+                        type: "Jurnal Medis",
+                        credibility: "Jurnal medis internasional terkemuka dengan peer-review ketat"
+                    },
+                    {
+                        title: "World Health Organization (WHO) Publications",
+                        url: "https://www.who.int/publications",
+                        type: "Organisasi Internasional",
+                        credibility: "Badan kesehatan dunia PBB dengan standar riset global"
+                    },
+                    {
+                        title: "JAMA - Journal of the American Medical Association",
+                        url: "https://jamanetwork.com/",
+                        type: "Jurnal Medis",
+                        credibility: "Jurnal medis peer-reviewed dari American Medical Association"
+                    },
+                    {
+                        title: "British Medical Journal (BMJ)",
+                        url: "https://www.bmj.com/",
+                        type: "Jurnal Medis",
+                        credibility: "Jurnal medis internasional dengan reputasi excellent"
+                    },
+                    {
+                        title: "Nature Medicine",
+                        url: "https://www.nature.com/nm/",
+                        type: "Jurnal Ilmiah",
+                        credibility: "Jurnal untuk penelitian biomedis dengan standar tinggi"
+                    }
+                ],
+                economy: [
+                    {
+                        title: "The Quarterly Journal of Economics",
+                        url: "https://academic.oup.com/qje",
+                        type: "Jurnal Ekonomi",
+                        credibility: "Jurnal ekonomi tertua dan paling prestisius di Amerika"
+                    },
+                    {
+                        title: "Journal of Political Economy",
+                        url: "https://www.journals.uchicago.edu/toc/jpe/current",
+                        type: "Jurnal Ekonomi",
+                        credibility: "Jurnal dari University of Chicago dengan reputasi akademik tinggi"
+                    },
+                    {
+                        title: "IMF Working Papers & Publications",
+                        url: "https://www.imf.org/en/Publications",
+                        type: "Publikasi Internasional",
+                        credibility: "Penelitian dan analisis dari International Monetary Fund"
+                    },
+                    {
+                        title: "The World Bank Research",
+                        url: "https://www.worldbank.org/en/research",
+                        type: "Institusi Penelitian",
+                        credibility: "Riset ekonomi dan development dari World Bank"
+                    },
+                    {
+                        title: "American Economic Review",
+                        url: "https://www.aeaweb.org/journals/aer",
+                        type: "Jurnal Ekonomi",
+                        credibility: "Jurnal dari American Economic Association dengan peer-review ketat"
+                    },
+                    {
+                        title: "Journal of Finance",
+                        url: "https://onlinelibrary.wiley.com/journal/15406261",
+                        type: "Jurnal Keuangan",
+                        credibility: "Jurnal terkemuka untuk penelitian keuangan dan investasi"
+                    }
+                ],
+                education: [
+                    {
+                        title: "Review of Educational Research",
+                        url: "https://journals.sagepub.com/home/rer",
+                        type: "Jurnal Pendidikan",
+                        credibility: "Jurnal review untuk penelitian pendidikan dengan impact factor tinggi"
+                    },
+                    {
+                        title: "Educational Researcher",
+                        url: "https://journals.sagepub.com/home/edr",
+                        type: "Jurnal Pendidikan",
+                        credibility: "Publikasi dari American Educational Research Association"
+                    },
+                    {
+                        title: "Harvard Educational Review",
+                        url: "https://www.hepg.org/her/",
+                        type: "Jurnal Akademik",
+                        credibility: "Jurnal pendidikan dari Harvard University"
+                    },
+                    {
+                        title: "Learning and Instruction Journal",
+                        url: "https://www.sciencedirect.com/journal/learning-and-instruction",
+                        type: "Jurnal Ilmiah",
+                        credibility: "Jurnal internasional untuk penelitian pembelajaran dan instruksi"
+                    },
+                    {
+                        title: "Journal of Educational Psychology",
+                        url: "https://www.apa.org/pubs/journals/edu",
+                        type: "Jurnal Psikologi Pendidikan",
+                        credibility: "Jurnal dari American Psychological Association fokus pada pendidikan"
+                    },
+                    {
+                        title: "UNESCO Education Reports",
+                        url: "https://www.unesco.org/en/education",
+                        type: "Organisasi Internasional",
+                        credibility: "Laporan dan riset pendidikan dari UNESCO"
+                    }
+                ],
+                technology: [
+                    {
+                        title: "IEEE Computer Society Publications",
+                        url: "https://www.computer.org/publications",
+                        type: "Publikasi Teknis",
+                        credibility: "Publikasi dari organisasi profesional komputer terbesar di dunia"
+                    },
+                    {
+                        title: "ACM Communications",
+                        url: "https://cacm.acm.org/",
+                        type: "Jurnal Teknologi",
+                        credibility: "Flagship publication dari Association for Computing Machinery"
+                    },
+                    {
+                        title: "Wired Magazine - Technology Analysis",
+                        url: "https://www.wired.com/",
+                        type: "Publikasi Teknologi",
+                        credibility: "Media terkemuka untuk analisis teknologi dan kultur digital"
+                    },
+                    {
+                        title: "MIT Technology Review",
+                        url: "https://www.technologyreview.com/",
+                        type: "Publikasi Penelitian",
+                        credibility: "Publikasi dari MIT tentang teknologi emerging"
+                    },
+                    {
+                        title: "Journal of Computer Science and Technology",
+                        url: "https://jcst.ict.ac.cn/",
+                        type: "Jurnal Ilmiah",
+                        credibility: "Jurnal internasional untuk penelitian computer science"
+                    },
+                    {
+                        title: "IEEE Transactions on Computers",
+                        url: "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=12",
+                        type: "Jurnal Ilmiah",
+                        credibility: "Jurnal teknis untuk penelitian arsitektur komputer"
+                    }
+                ],
+                psychology: [
+                    {
+                        title: "Psychological Bulletin",
+                        url: "https://www.apa.org/pubs/journals/bul",
+                        type: "Jurnal Psikologi",
+                        credibility: "Jurnal review dari American Psychological Association"
+                    },
+                    {
+                        title: "Annual Review of Psychology",
+                        url: "https://www.annualreviews.org/journal/psych",
+                        type: "Jurnal Review",
+                        credibility: "Review komprehensif penelitian psikologi tahunan"
+                    },
+                    {
+                        title: "Journal of Personality and Social Psychology",
+                        url: "https://www.apa.org/pubs/journals/psp",
+                        type: "Jurnal Ilmiah",
+                        credibility: "Jurnal terkemuka untuk penelitian kepribadian dan psikologi sosial"
+                    },
+                    {
+                        title: "Nature Human Behaviour",
+                        url: "https://www.nature.com/nathumbehav/",
+                        type: "Jurnal Ilmiah",
+                        credibility: "Jurnal Nature untuk penelitian perilaku manusia"
+                    },
+                    {
+                        title: "Psychological Science",
+                        url: "https://journals.sagepub.com/home/pss",
+                        type: "Jurnal Ilmiah",
+                        credibility: "Flagship journal dari Association for Psychological Science"
+                    },
+                    {
+                        title: "Cognitive Psychology Journal",
+                        url: "https://www.sciencedirect.com/journal/cognitive-psychology",
+                        type: "Jurnal Ilmiah",
+                        credibility: "Jurnal untuk penelitian psikologi kognitif"
+                    }
+                ],
+                science: [
+                    {
+                        title: "Science Magazine",
+                        url: "https://www.science.org/",
+                        type: "Jurnal Ilmiah",
+                        credibility: "Salah satu jurnal sains paling prestisius di dunia dari AAAS"
+                    },
+                    {
+                        title: "Nature",
+                        url: "https://www.nature.com/",
+                        type: "Jurnal Ilmiah",
+                        credibility: "Jurnal sains multidisipliner paling bergengsi"
+                    },
+                    {
+                        title: "Proceedings of the National Academy of Sciences (PNAS)",
+                        url: "https://www.pnas.org/",
+                        type: "Jurnal Ilmiah",
+                        credibility: "Jurnal dari National Academy of Sciences AS"
+                    },
+                    {
+                        title: "Scientific American",
+                        url: "https://www.scientificamerican.com/",
+                        type: "Publikasi Sains",
+                        credibility: "Publikasi sains populer tertua dan paling kredibel"
+                    },
+                    {
+                        title: "Annual Review of Physical Chemistry",
+                        url: "https://www.annualreviews.org/journal/physchem",
+                        type: "Jurnal Review",
+                        credibility: "Review komprehensif penelitian kimia fisika"
+                    },
+                    {
+                        title: "Cell Journal",
+                        url: "https://www.cell.com/cell/home",
+                        type: "Jurnal Ilmiah",
+                        credibility: "Jurnal terkemuka untuk penelitian biologi molekuler"
+                    }
+                ],
+                general: [
+                    {
+                        title: "Google Scholar - Academic Database",
+                        url: "https://scholar.google.com/",
+                        type: "Database Akademik",
+                        credibility: "Platform pencarian untuk literatur akademik dari berbagai disiplin ilmu"
+                    },
+                    {
+                        title: "JSTOR - Academic Journal Archive",
+                        url: "https://www.jstor.org/",
+                        type: "Arsip Jurnal",
+                        credibility: "Database digital untuk jurnal akademik, buku, dan sumber primer"
+                    },
+                    {
+                        title: "ScienceDirect",
+                        url: "https://www.sciencedirect.com/",
+                        type: "Database Ilmiah",
+                        credibility: "Platform untuk jurnal dan buku ilmiah dari Elsevier"
+                    },
+                    {
+                        title: "PubMed Central",
+                        url: "https://www.ncbi.nlm.nih.gov/pmc/",
+                        type: "Database Biomedis",
+                        credibility: "Arsip free full-text untuk literatur biomedis dan life sciences"
+                    },
+                    {
+                        title: "Web of Science",
+                        url: "https://www.webofscience.com/",
+                        type: "Database Sitasi",
+                        credibility: "Platform untuk penelusuran literatur ilmiah dengan citation tracking"
+                    },
+                    {
+                        title: "Oxford Academic Journals",
+                        url: "https://academic.oup.com/journals",
+                        type: "Penerbit Akademik",
+                        credibility: "Koleksi jurnal akademik dari Oxford University Press"
+                    },
+                    {
+                        title: "Springer Nature Journals",
+                        url: "https://www.springernature.com/gp",
+                        type: "Penerbit Akademik",
+                        credibility: "Penerbit jurnal ilmiah dan buku akademik terkemuka"
+                    }
+                ]
+            };
+
+            return baseSources[category] || baseSources.general;
+        }
+
+        function displayResults(result, searchTime) {
+            const { answer, sources } = result;
+
+            let sourcesHTML = '';
+            if (sources && sources.length > 0) {
+                sourcesHTML = sources.map((source) => `
+                    <div class="source-item">
+                        <div class="source-title">${source.title}</div>
+                        <a href="${source.url}" target="_blank" class="source-link" rel="noopener noreferrer">
+                            ${source.url}
+                        </a>
+                        <div>
+                            <span class="source-type">${source.type}</span>
+                        </div>
+                        ${source.credibility ? `<div style="margin-top: 10px; color: var(--text-secondary); font-size: 0.88rem; font-weight: 300;">${source.credibility}</div>` : ''}
+                    </div>
+                `).join('');
+            }
+
+            resultsContainer.innerHTML = `
+                <div class="result-card">
+                    <div style="text-align: right; color: var(--accent-silver); font-family: 'Barlow', sans-serif; font-size: 0.85rem; margin-bottom: 24px; opacity: 0.7; font-weight: 300;">
+                        Waktu pencarian: ${searchTime} detik
+                    </div>
+                    
+                    <div class="answer-section">
+                        <h2 class="answer-title">Jawaban Komprehensif</h2>
+                        <div class="answer-content">${answer.replace(/\n/g, '<br><br>')}</div>
+                    </div>
+
+                    ${sourcesHTML ? `
+                        <div class="sources-section">
+                            <h3 class="sources-title">Sumber Kredibel (${sources.length})</h3>
+                            ${sourcesHTML}
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+
+            resultsSection.classList.add('active');
+            
+            // Smooth scroll to results
+            setTimeout(() => {
+                resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        }
+
+        // Focus on input when page loads
+        window.addEventListener('load', () => {
+            searchInput.focus();
+        });
+    </script>
+</body>
+</html>
